@@ -1,0 +1,120 @@
+import argparse
+import json
+import os
+from datetime import datetime
+
+FILE_NAME = "tasks.json"
+
+
+def load_tasks():
+    if not os.path.exists(FILE_NAME):
+        return []
+    with open(FILE_NAME, "r") as file:
+        return json.load(file)
+
+
+def save_tasks(tasks):
+    with open(FILE_NAME, "w") as file:
+        json.dump(tasks, file, indent=4)
+
+
+def add_task(args):
+    tasks = load_tasks()
+
+    if args.due:
+        try:
+            datetime.strptime(args.due, "%Y-%m-%d")
+        except ValueError:
+            print("Invalid date. Use YYYY-MM-DD.")
+            return
+
+    task = {
+        "id": max([t["id"] for t in tasks], default=0) + 1,
+        "title": args.title,
+        "due_date": args.due,
+        "status": "pending"
+    }
+
+    tasks.append(task)
+    save_tasks(tasks)
+    print("Task added successfully!")
+
+
+def list_tasks(args):
+    tasks = load_tasks()
+
+    if args.status:
+        tasks = [t for t in tasks if t["status"] == args.status]
+
+    if args.due:
+        tasks = [t for t in tasks if t["due_date"] == args.due]
+
+    if not tasks:
+        print("No tasks found.")
+        return
+
+    for task in tasks:
+        print(task)
+
+
+def complete_task(args):
+    tasks = load_tasks()
+
+    for task in tasks:
+        if task["id"] == args.id:
+            task["status"] = "completed"
+            save_tasks(tasks)
+            print("Task completed successfully!")
+            return
+
+    print("Task not found.")
+
+
+def delete_task(args):
+    tasks = load_tasks()
+    updated = [t for t in tasks if t["id"] != args.id]
+
+    if len(tasks) == len(updated):
+        print("Task not found.")
+        return
+
+    save_tasks(updated)
+    print("Task deleted successfully!")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Command-Line Task Manager"
+    )
+
+    subparsers = parser.add_subparsers(
+        dest="command", required=True
+    )
+
+    add_parser = subparsers.add_parser("add")
+    add_parser.add_argument("--title", required=True)
+    add_parser.add_argument("--due")
+    add_parser.set_defaults(func=add_task)
+
+    list_parser = subparsers.add_parser("list")
+    list_parser.add_argument(
+        "--status",
+        choices=["pending", "completed"]
+    )
+    list_parser.add_argument("--due")
+    list_parser.set_defaults(func=list_tasks)
+
+    complete_parser = subparsers.add_parser("complete")
+    complete_parser.add_argument("--id", type=int, required=True)
+    complete_parser.set_defaults(func=complete_task)
+
+    delete_parser = subparsers.add_parser("delete")
+    delete_parser.add_argument("--id", type=int, required=True)
+    delete_parser.set_defaults(func=delete_task)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

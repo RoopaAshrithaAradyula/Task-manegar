@@ -1,0 +1,66 @@
+
+# Command-Line Task Manager
+
+## Project Description
+A Python-based command-line task manager that helps users
+create, view, complete, and delete tasks.
+
+## Features
+- Add new tasks
+- View all tasks
+- Mark tasks as completed
+- Delete tasks
+- Filter tasks by status
+- Filter tasks by due date
+- Store tasks using JSON
+- Automated testing using pytest
+
+## Requirements
+- Python 3
+- pytest
+
+## Installation
+Install pytest:
+
+pip install pytest
+
+## Usage
+
+Add a task:
+
+python task_manager.py add --title "Study Python" --due 2026-12-20
+
+List tasks:
+
+python task_manager.py list
+
+Complete a task:
+
+python task_manager.py complete --id 1
+
+Delete a task:
+
+python task_manager.py delete --id 1
+
+Filter by status:
+
+python task_manager.py list --status pending
+
+Filter by due date:
+
+python task_manager.py list --due 2026-12-20
+
+## Testing
+
+Run:
+
+pytest -v test_task_manager.py
+
+## Technologies Used
+- Python
+- Argparse
+- JSON
+- Pytest
+
+## Author
+Task Manager Project

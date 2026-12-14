@@ -1,0 +1,73 @@
+from task_manager import (
+    add_task,
+    load_tasks,
+    complete_task,
+    delete_task,
+    list_tasks
+)
+
+
+def test_add_task(tmp_path):
+    file = tmp_path / "tasks.json"
+
+    add_task("Study Python", "2026-12-15", file)
+
+    tasks = load_tasks(file)
+
+    assert len(tasks) == 1
+    assert tasks[0]["title"] == "Study Python"
+    assert tasks[0]["status"] == "pending"
+
+
+def test_complete_task(tmp_path):
+    file = tmp_path / "tasks.json"
+
+    add_task("Complete project", None, file)
+    complete_task(1, file)
+
+    tasks = load_tasks(file)
+
+    assert tasks[0]["status"] == "completed"
+
+
+def test_delete_task(tmp_path):
+    file = tmp_path / "tasks.json"
+
+    add_task("Old task", None, file)
+    delete_task(1, file)
+
+    tasks = load_tasks(file)
+
+    assert len(tasks) == 0
+
+
+def test_filter_by_status(tmp_path, capsys):
+    file = tmp_path / "tasks.json"
+
+    add_task("Python homework", None, file)
+    add_task("Math homework", None, file)
+    complete_task(1, file)
+
+    list_tasks(status="completed", file_path=file)
+
+    output = capsys.readouterr().out
+
+    assert "Python homework" in output
+    assert "Math homework" not in output
+
+
+def test_filter_by_due_date(tmp_path, capsys):
+    file = tmp_path / "tasks.json"
+
+    add_task("Task 1", "2026-12-12", file)
+    add_task("Task 2", "2026-12-20", file)
+
+    list_tasks(
+        due_before="2026-12-15",
+        file_path=file
+    )
+
+    output = capsys.readouterr().out
+
+    assert "Task 1" in output
+    assert "Task 2" not in output
